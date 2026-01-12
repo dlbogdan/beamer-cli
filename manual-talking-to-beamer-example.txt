@@ -1,0 +1,125 @@
+ $ avahi-browse
+Too few arguments
+ $ avahi-browse -a
++   eth0 IPv6 Beamer-39648                                  _beamerzf._tcp       local
++   eth0 IPv4 Beamer-39648                                  _beamerzf._tcp       local
+......
+
+ $ curl -s http://Beamer-39648.local:5000/zeroforce/readytopair
+{"ready":true}
+ $ curl -v -X POST http://Beamer-39648.local:5000/zeroforce/setkey   -H 'Content-Type: application/json'   -d '{"key":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBYjWTa+flZY/Sifz7vS1SO64z5TRSKQj3pSd2DpLrul pve@beamer-client-dev"}'
+Note: Unnecessary use of -X or --request, POST is already inferred.
+* Host Beamer-39648.local:5000 was resolved.
+* IPv6: (none)
+* IPv4: 10.9.30.218
+*   Trying 10.9.30.218:5000...
+* Connected to Beamer-39648.local (10.9.30.218) port 5000
+> POST /zeroforce/setkey HTTP/1.1
+> Host: Beamer-39648.local:5000
+> User-Agent: curl/8.5.0
+> Accept: */*
+> Content-Type: application/json
+> Content-Length: 112
+>
+< HTTP/1.1 200 OK
+< date: Thu, 01 Jan 1970 00:02:24 GMT
+< server: uvicorn
+< content-length: 15
+< content-type: application/json
+<
+* Connection #0 to host Beamer-39648.local left intact
+{"status":"ok"
+
+ $ ssh -N -L 16642:localhost:6000 -L 26642:localhost:3240 -p 8007 -o ExitOnForwardFailure=yes -o ServerAliveInterval=1 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@Beamer-39648.local &
+[1] 159364
+
+ $ curl -s http://Beamer-39648.local:5000/zeroforce/info
+{"version":"0.1.0","hostname":"Beamer-39648","devmode":true,"pairing_mode":false,"uptime":0.0011517190000063238} 
+ $ curl -s http://localhost:16642/api/uptime
+{"uptime":170.723999934}
+ $ curl -s http://localhost:16642/api/list-devices
+{"devices":[{"busid":"1-1.2","vid":"28DE","pid":"1142","vendor":"Valve Software","product":"Wireless Steam Controller"},{"busid":"1-1.3","vid":"0951","pid":"1666","vendor":"Kingston Technology","product":"DataTraveler 100 G3/G4/SE9 G2/50"},{"busid":"1-1.4","vid":"0658","pid":"0200","vendor":"Sigma Designs, Inc.","product":"Aeotec Z-Stick Gen5 (ZW090) - UZB"}]} $
+
+ $ wscat -c ws://localhost:16642/api/ws
+Connected (press CTRL+C to quit)
+< {"type": "devices", "devices": [{"busid": "1-1.2", "vid": "28DE", "pid": "1142", "vendor": "Valve Software", "product": "Wireless Steam Controller"}, {"busid": "1-1.3", "vid": "0951", "pid": "1666", "vendor": "Kingston Technology", "product": "DataTraveler 100 G3/G4/SE9 G2/50"}, {"busid": "1-1.4", "vid": "0658", "pid": "0200", "vendor": "Sigma Designs, Inc.", "product": "Aeotec Z-Stick Gen5 (ZW090) - UZB"}]}
+< {"type": "log", "level": "info", "line": "Jan  1 00:03:49 Beamer-39648 kern.info kernel: [  229.429705] usbip-host 1-1.4: USB disconnect, device number 5"}
+## here the device is disconnected
+< {"type": "devices", "devices": [{"busid": "1-1.2", "vid": "28DE", "pid": "1142", "vendor": "Valve Software", "product": "Wireless Steam Controller"}, {"busid": "1-1.3", "vid": "0951", "pid": "1666", "vendor": "Kingston Technology", "product": "DataTraveler 100 G3/G4/SE9 G2/50"}]}
+## here the device is reconnected
+< {"type": "log", "level": "info", "line": "Jan  1 00:03:50 Beamer-39648 user.info beamer-api: INFO: broadcasted device change to 1 clients"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:03:54 Beamer-39648 kern.info kernel: [  234.494734] usb 1-1.4: new full-speed USB device number 6 using dwc_otg"}
+< {"type": "log", "level": "err", "line": "Jan  1 00:03:54 Beamer-39648 kern.err kernel: [  234.570735] usb 1-1.4: device descriptor read/64, error -32"}
+< {"type": "log", "level": "err", "line": "Jan  1 00:03:54 Beamer-39648 kern.err kernel: [  234.750771] usb 1-1.4: device descriptor read/64, error -32"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:03:54 Beamer-39648 kern.info kernel: [  234.930763] usb 1-1.4: new full-speed USB device number 7 using dwc_otg"}
+< {"type": "log", "level": "err", "line": "Jan  1 00:03:55 Beamer-39648 kern.err kernel: [  235.006820] usb 1-1.4: device descriptor read/64, error -32"}
+< {"type": "log", "level": "err", "line": "Jan  1 00:03:55 Beamer-39648 kern.err kernel: [  235.190748] usb 1-1.4: device descriptor read/64, error -32"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:03:55 Beamer-39648 kern.info kernel: [  235.299275] usb 1-1-port4: attempt power cycle"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:03:56 Beamer-39648 kern.info kernel: [  236.090750] usb 1-1.4: new full-speed USB device number 8 using dwc_otg"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:03:56 Beamer-39648 kern.info kernel: [  236.114352] usb 1-1.4: New USB device found, idVendor=0658, idProduct=0200, bcdDevice= 0.00"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:03:56 Beamer-39648 kern.info kernel: [  236.122777] usb 1-1.4: New USB device strings: Mfr=0, Product=0, SerialNumber=0"}
+< {"type": "devices", "devices": [{"busid": "1-1.2", "vid": "28DE", "pid": "1142", "vendor": "Valve Software", "product": "Wireless Steam Controller"}, {"busid": "1-1.3", "vid": "0951", "pid": "1666", "vendor": "Kingston Technology", "product": "DataTraveler 100 G3/G4/SE9 G2/50"}, {"busid": "1-1.4", "vid": "0658", "pid": "0200", "vendor": "Sigma Designs, Inc.", "product": "Aeotec Z-Stick Gen5 (ZW090) - UZB"}]}
+< {"type": "log", "level": "info", "line": "Jan  1 00:03:57 Beamer-39648 user.info beamer-api: INFO: broadcasted device change to 1 clients"}
+## here a device is disconnected
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:01 Beamer-39648 kern.info kernel: [  241.721648] usbip-host 1-1.2: USB disconnect, device number 3"}
+< {"type": "devices", "devices": [{"busid": "1-1.3", "vid": "0951", "pid": "1666", "vendor": "Kingston Technology", "product": "DataTraveler 100 G3/G4/SE9 G2/50"}, {"busid": "1-1.4", "vid": "0658", "pid": "0200", "vendor": "Sigma Designs, Inc.", "product": "Aeotec Z-Stick Gen5 (ZW090) - UZB"}]}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:04 Beamer-39648 user.info beamer-api: INFO: broadcasted device change to 1 clients"}
+## here a device is reconnected
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:05 Beamer-39648 kern.info kernel: [  245.435093] usbip-host 1-1.4: usbip-host: register new device (bus 1 dev 8)"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:06 Beamer-39648 kern.info kernel: [  246.786720] usb 1-1.2: new full-speed USB device number 9 using dwc_otg"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:06 Beamer-39648 kern.info kernel: [  246.894731] usb 1-1.2: New USB device found, idVendor=28de, idProduct=1142, bcdDevice= 0.01"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:06 Beamer-39648 kern.info kernel: [  246.903198] usb 1-1.2: New USB device strings: Mfr=1, Product=2, SerialNumber=0"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:06 Beamer-39648 kern.info kernel: [  246.910571] usb 1-1.2: Product: Steam Controller"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:06 Beamer-39648 kern.info kernel: [  246.915234] usb 1-1.2: Manufacturer: Valve Software"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:06 Beamer-39648 kern.info kernel: [  246.927384] input: Valve Software Steam Controller Keyboard as /devices/platform/soc/3f980000.usb/usb1/1-1/1-1.2/1-1.2:1.0/0003:28DE:1142.0006/input/input2"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:07 Beamer-39648 kern.info kernel: [  247.063251] input: Valve Software Steam Controller Mouse as /devices/platform/soc/3f980000.usb/usb1/1-1/1-1.2/1-1.2:1.0/0003:28DE:1142.0006/input/input3"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:07 Beamer-39648 kern.info kernel: [  247.077708] hid-generic 0003:28DE:1142.0006: input,hidraw0: USB HID v1.11 Keyboard [Valve Software Steam Controller] on usb-3f980000.usb-1.2/input0"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:07 Beamer-39648 kern.info kernel: [  247.095863] hid-generic 0003:28DE:1142.0007: hiddev96,hidraw1: USB HID v1.11 Device [Valve Software Steam Controller] on usb-3f980000.usb-1.2/input1"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:07 Beamer-39648 kern.info kernel: [  247.114200] hid-generic 0003:28DE:1142.0008: hiddev97,hidraw2: USB HID v1.11 Device [Valve Software Steam Controller] on usb-3f980000.usb-1.2/input2"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:07 Beamer-39648 kern.info kernel: [  247.132456] hid-generic 0003:28DE:1142.0009: hiddev98,hidraw3: USB HID v1.11 Device [Valve Software Steam Controller] on usb-3f980000.usb-1.2/input3"}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:07 Beamer-39648 kern.info kernel: [  247.150635] hid-generic 0003:28DE:1142.000A: hiddev99,hidraw4: USB HID v1.11 Device [Valve Software Steam Controller] on usb-3f980000.usb-1.2/input4"}
+< {"type": "devices", "devices": [{"busid": "1-1.2", "vid": "28DE", "pid": "1142", "vendor": "Valve Software", "product": "Wireless Steam Controller"}, {"busid": "1-1.3", "vid": "0951", "pid": "1666", "vendor": "Kingston Technology", "product": "DataTraveler 100 G3/G4/SE9 G2/50"}, {"busid": "1-1.4", "vid": "0658", "pid": "0200", "vendor": "Sigma Designs, Inc.", "product": "Aeotec Z-Stick Gen5 (ZW090) - UZB"}]}
+< {"type": "log", "level": "info", "line": "Jan  1 00:04:08 Beamer-39648 user.info beamer-api: INFO: broadcasted device change to 1 clients"}
+
+ $ usbip port
+Imported USB devices
+====================
+ $ sudo usbip --tcp-port 26642 attach --busid=1-1.4 --remote 127.0.0.1
+usbip: info: using port 26642 ("26642")
+ $ sudo usbip port
+Imported USB devices
+====================
+Port 00: <Port in Use> at Full Speed(12Mbps)
+       Sigma Designs, Inc. : Aeotec Z-Stick Gen5 (ZW090) - UZB (0658:0200)
+       2-1 -> usbip://127.0.0.1:26642/1-1.4
+           -> remote bus/dev 001/008
+ $ sudo usbip --tcp-port 26642 attach --busid=1-1.2 --remote 127.0.0.1
+usbip: info: using port 26642 ("26642")
+ $ sudo usbip port
+Imported USB devices
+====================
+Port 00: <Port in Use> at Full Speed(12Mbps)
+       Sigma Designs, Inc. : Aeotec Z-Stick Gen5 (ZW090) - UZB (0658:0200)
+       2-1 -> usbip://127.0.0.1:26642/1-1.4
+           -> remote bus/dev 001/008
+Port 01: <Port in Use> at Full Speed(12Mbps)
+       Valve Software : Wireless Steam Controller (28de:1142)
+       2-2 -> usbip://127.0.0.1:26642/1-1.2
+           -> remote bus/dev 001/009
+ $ sudo usbip --tcp-port 26642 attach --busid=1-1.3 --remote 127.0.0.1
+usbip: info: using port 26642 ("26642")
+ $ sudo usbip port
+Imported USB devices
+====================
+Port 00: <Port in Use> at Full Speed(12Mbps)
+       Sigma Designs, Inc. : Aeotec Z-Stick Gen5 (ZW090) - UZB (0658:0200)
+       2-1 -> usbip://127.0.0.1:26642/1-1.4
+           -> remote bus/dev 001/008
+Port 01: <Port in Use> at Full Speed(12Mbps)
+       Valve Software : Wireless Steam Controller (28de:1142)
+       2-2 -> usbip://127.0.0.1:26642/1-1.2
+           -> remote bus/dev 001/009
+Port 02: <Port in Use> at High Speed(480Mbps)
+       Kingston Technology : DataTraveler 100 G3/G4/SE9 G2/50 Kyson (0951:1666)
+       2-3 -> usbip://127.0.0.1:26642/1-1.3
+           -> remote bus/dev 001/004

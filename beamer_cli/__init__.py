@@ -1,0 +1,4 @@
+"""
+Beamer CLI package.
+"""
+
